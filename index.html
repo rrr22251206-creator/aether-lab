@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>AetherLab — 实时物理与流体动力学沙盒</title>
+    <meta
+      name="description"
+      content="AetherLab: Real-time 2D Navier-Stokes fluid dynamics, Barnes-Hut N-body gravity, artificial particle life, and wave equation physics sandbox."
+    />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="sim-canvas" aria-label="AetherLab Physics Simulation Canvas"></canvas>
+
+      <!-- Top Floating Mode Bar -->
+      <header class="topbar" id="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <span class="brand-ring"></span>
+            <span class="brand-core"></span>
+          </div>
+          <div class="brand-text">
+            <h1>AetherLab</h1>
+            <span class="brand-sub">2D Physics &amp; PDE Sandbox</span>
+          </div>
+        </div>
+
+        <nav class="mode-switcher" id="mode-switcher" role="tablist" aria-label="Simulation Modes">
+          <button class="mode-btn active" data-mode="fluid" role="tab" aria-selected="true" title="Navier-Stokes Fluid (1)">
+            <span class="mode-key">1</span>
+            <span>流体动力学</span>
+          </button>
+          <button class="mode-btn" data-mode="gravity" role="tab" aria-selected="false" title="Barnes-Hut N-Body Gravity (2)">
+            <span class="mode-key">2</span>
+            <span>N 体引力</span>
+          </button>
+          <button class="mode-btn" data-mode="life" role="tab" aria-selected="false" title="Particle Life / Artificial Chemistry (3)">
+            <span class="mode-key">3</span>
+            <span>粒子生命</span>
+          </button>
+          <button class="mode-btn" data-mode="wave" role="tab" aria-selected="false" title="2D Shallow-Water Wave PDE (4)">
+            <span class="mode-key">4</span>
+            <span>波纹干涉</span>
+          </button>
+        </nav>
+
+        <div class="quick-actions">
+          <button id="btn-play" class="icon-btn" title="暂停/继续 (Space)" aria-label="Pause or Resume">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+          </button>
+          <button id="btn-reset" class="icon-btn" title="重置场景 (R)" aria-label="Reset Scene">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          </button>
+          <button id="btn-clear" class="icon-btn" title="清空画布 (C)" aria-label="Clear Canvas">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
+          </button>
+          <button id="btn-debug" class="icon-btn" title="可视化底层算法结构 (D)" aria-label="Toggle Algorithm Debug Overlay">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h18"/><path d="M12 3v18"/></svg>
+          </button>
+          <button id="btn-audio" class="icon-btn" title="环境交互合成音 (M)" aria-label="Toggle Ambient Synth">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+          </button>
+          <button id="btn-snapshot" class="icon-btn" title="导出高清 PNG 快照 (S)" aria-label="Save Snapshot">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          </button>
+          <button id="btn-panel-toggle" class="icon-btn active" title="收起/展开控制面板 (H)" aria-label="Toggle Control Panel">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Right Floating Control Panel -->
+      <aside class="control-panel" id="control-panel" aria-label="Simulation Controls">
+        <div class="panel-section">
+          <div class="section-header">
+            <span class="section-title">场景预设 Presets</span>
+            <span class="badge" id="engine-badge">Eulerian PDE</span>
+          </div>
+          <div class="preset-grid" id="preset-grid"></div>
+        </div>
+
+        <div class="panel-section">
+          <div class="section-header">
+            <span class="section-title">色彩方案 Palette</span>
+          </div>
+          <div class="palette-row" id="palette-row"></div>
+        </div>
+
+        <div class="panel-section">
+          <div class="section-header">
+            <span class="section-title">交互工具 Tool</span>
+          </div>
+          <div class="tool-toggle" id="tool-toggle"></div>
+        </div>
+
+        <div class="panel-section">
+          <div class="section-header">
+            <span class="section-title">物理参数 Parameters</span>
+          </div>
+          <div class="sliders-container" id="sliders-container"></div>
+        </div>
+
+        <!-- Particle Life Matrix Editor (shown only in life mode) -->
+        <div class="panel-section hidden" id="matrix-section">
+          <div class="section-header">
+            <span class="section-title">物种作用力矩阵 Matrix</span>
+            <button id="btn-randomize-matrix" class="mini-btn" title="随机生成新的法则">随机法则</button>
+          </div>
+          <div class="matrix-hint">点击格子循环调整吸引（青）与排斥（红）</div>
+          <div id="matrix-grid" class="matrix-grid"></div>
+        </div>
+
+        <div class="panel-section info-box">
+          <div class="section-header">
+            <span class="section-title">操作提示 Guide</span>
+          </div>
+          <p id="mode-hint" class="mode-hint"></p>
+          <div class="shortcuts-row">
+            <span><kbd>Space</kbd> 暂停</span>
+            <span><kbd>D</kbd> 算法透视</span>
+            <span><kbd>R</kbd> 重置</span>
+            <span><kbd>H</kbd> 隐藏界面</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Bottom-Left Telemetry HUD -->
+      <section class="telemetry-card" id="telemetry-card" aria-label="Real-time Telemetry">
+        <div class="telemetry-metrics">
+          <div class="metric">
+            <span class="metric-label">FPS</span>
+            <span class="metric-value" id="stat-fps">60</span>
+          </div>
+          <div class="metric">
+            <span class="metric-label">STEP</span>
+            <span class="metric-value" id="stat-step">0.0ms</span>
+          </div>
+          <div class="metric">
+            <span class="metric-label" id="stat-count-label">CELLS</span>
+            <span class="metric-value" id="stat-count">0</span>
+          </div>
+        </div>
+        <canvas id="telemetry-sparkline" width="164" height="32" aria-hidden="true"></canvas>
+      </section>
+
+      <!-- Toast Notification -->
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,33 @@
+{
+  "name": "aether-lab",
+  "version": "1.0.0",
+  "description": "AetherLab — Interactive 2D Physics, Navier-Stokes Fluid, Barnes-Hut N-Body Gravity, Particle Life & Wave Equation Sandbox",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "keywords": [
+    "physics-simulation",
+    "navier-stokes",
+    "fluid-dynamics",
+    "barnes-hut",
+    "n-body",
+    "particle-life",
+    "wave-equation",
+    "canvas",
+    "typescript",
+    "vite"
+  ],
+  "author": "rrr22251206-creator",
+  "license": "MIT",
+  "devDependencies": {
+    "typescript": "^5.8.2",
+    "vite": "^6.2.0",
+    "vitest": "^3.0.8"
+  }
+}
