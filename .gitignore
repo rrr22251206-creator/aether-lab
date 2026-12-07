@@ -6,3 +6,5 @@ coverage/
 *.local
 .DS_Store
 Thumbs.db
+.vscode/
+qt-aether-studio/
